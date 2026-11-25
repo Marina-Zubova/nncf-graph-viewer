@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nncf-graph-viewer"
+version = "0.1.0"
+description = "Visualize neural network computational graphs with configurable transformation passes"
+requires-python = ">=3.10"
+dependencies = [
+    "openvino",
+    "graphviz",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+]
+export = [
+    "optimum[openvino]",
+]
+
+[project.scripts]
+nncf-graph-viewer = "nncf_graph_viewer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
