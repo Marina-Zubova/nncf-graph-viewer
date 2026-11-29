@@ -98,3 +98,51 @@ def test_remove_node_removes_its_edges_only():
 
     with pytest.raises(GraphError):
         g.remove_node(1)              # tries to remove node 1 again, but it's already gone
+
+def test_iteration_and_counts():
+    g = make_small_graph()
+
+    assert g.num_nodes == 3
+    assert g.num_edges == 2
+    assert sorted(n.node_id for n in g.nodes()) == [0, 1, 2]
+    assert sorted((e.from_node, e.to_node) for e in g.edges()) == [(0, 2), (1, 2)]
+
+
+def test_counts_after_removal():
+    g = make_small_graph()
+    g.remove_node(1)
+
+    assert g.num_nodes == 2
+    assert g.num_edges == 1
+
+
+def test_copy_has_same_structure():
+    g = make_small_graph()
+    c = g.copy()
+
+    assert c.num_nodes == g.num_nodes
+    assert c.num_edges == g.num_edges
+    assert [(e.from_node, e.from_port, e.to_node, e.to_port) for e in c.in_edges(2)] == \
+           [(e.from_node, e.from_port, e.to_node, e.to_port) for e in g.in_edges(2)]
+
+
+def test_copy_is_independent_of_original():
+    g = make_small_graph()
+    c = g.copy()
+
+    c.node(2).viz["border_color"] = "red"       # change metadata in the copy
+    c.node(2).attributes["note"] = "x"
+    c.remove_node(1)                            # change structure in the copy
+
+    assert g.node(2).viz == {}                  # original untouched
+    assert g.node(2).attributes == {}
+    assert g.num_nodes == 3 and g.num_edges == 2
+
+def test_lookup_of_missing_node_raises_graph_error():
+    g = make_small_graph()
+    with pytest.raises(GraphError):
+        g.node(99)
+    with pytest.raises(GraphError):
+        g.in_edges(99)
+    with pytest.raises(GraphError):
+        g.out_edges(99)
