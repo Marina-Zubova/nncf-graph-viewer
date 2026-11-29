@@ -49,3 +49,20 @@ class Graph:
 
     def out_edges(self, node_id: int) -> list[Edge]: # all edges going out of the node
         return self._out_edges[node_id]
+
+    def remove_edge(self, edge: Edge) -> None: # removing edge from both tables
+        if edge not in self._out_edges.get(edge.from_node, []):
+            raise GraphError("Edge is not in the graph")
+        self._out_edges[edge.from_node].remove(edge)
+        self._in_edges[edge.to_node].remove(edge)
+
+    def remove_node(self, node_id: int) -> None: # removing node's edges from both tables, node ID from the graph
+        if node_id not in self._nodes:
+            raise GraphError(f"Node {node_id} does not exist")
+        for edge in list(self._in_edges[node_id]):
+            self.remove_edge(edge)
+        for edge in list(self._out_edges[node_id]):
+            self.remove_edge(edge)
+        del self._nodes[node_id]
+        del self._in_edges[node_id]
+        del self._out_edges[node_id]

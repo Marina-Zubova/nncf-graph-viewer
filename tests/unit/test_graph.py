@@ -66,3 +66,35 @@ def test_dynamic_and_missing_shapes():
     assert g.in_edges(1)[0].shape == (None, 128)
     assert g.in_edges(2)[0].shape is None
     assert g.in_edges(2)[0].dtype is None
+
+def make_small_graph() -> Graph: # graph example for future tests
+    g = Graph()
+    g.add_node(Node(0, "input", "Parameter"))
+    g.add_node(Node(1, "w", "Constant"))
+    g.add_node(Node(2, "mm", "MatMul"))
+    g.add_edge(Edge(0, 0, 2, 0))
+    g.add_edge(Edge(1, 0, 2, 1))
+    return g
+
+def test_remove_edge_updates_both_sides():
+    g = make_small_graph()
+    edge = g.in_edges(2)[1]          # Constant -> MatMul edge
+    g.remove_edge(edge)
+
+    assert g.out_edges(1) == []      # Constant has no outgoing edge  
+    assert len(g.in_edges(2)) == 1   # Matmul has 1 incoming edge left (Parameter -> Matmul)
+
+def test_remove_missing_edge_rejected():
+    g = make_small_graph()
+    with pytest.raises(GraphError):
+        g.remove_edge(Edge(0, 0, 2, 1))   # edge does not exist, so can't be removed
+
+def test_remove_node_removes_its_edges_only():
+    g = make_small_graph()
+    g.remove_node(1)                  # remove the Constant
+
+    assert [e.from_node for e in g.in_edges(2)] == [0]   # only the Parameter -> MatMul edge remains
+    assert len(g.in_edges(2)) == 1    
+
+    with pytest.raises(GraphError):
+        g.remove_node(1)              # tries to remove node 1 again, but it's already gone
