@@ -1,3 +1,8 @@
+class GraphViewerError(Exception): # for meaningful error messages in CLI
+    """Base class for all errors raised by this package."""
 
-class GraphError(Exception): # for meaningful error messages in CLI
+class GraphError(GraphViewerError):  
     """Raised when the graph is built or modified incorrectly."""
+
+class ModelLoadError(GraphViewerError):
+    """Raised when a model file cannot be read or parsed."""

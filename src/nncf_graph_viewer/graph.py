@@ -39,8 +39,8 @@ class Graph:
         self._out_edges[node.node_id] = []
 
     def _check_node(self, node_id: int) -> None: # internal helper to check if node exists
-            if node_id not in self._nodes:
-                raise GraphError(f"Node {node_id} does not exist")
+        if node_id not in self._nodes:
+            raise GraphError(f"Node {node_id} does not exist")
             
     def add_edge(self, edge: Edge) -> None:
         self._check_node(edge.from_node)
