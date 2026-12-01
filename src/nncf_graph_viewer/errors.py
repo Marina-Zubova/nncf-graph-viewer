@@ -6,3 +6,6 @@ class GraphError(GraphViewerError):
 
 class ModelLoadError(GraphViewerError):
     """Raised when a model file cannot be read or parsed."""
+
+class RenderError(GraphViewerError):
+    """Raised when the graph cannot be rendered or saved."""

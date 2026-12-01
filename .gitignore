@@ -5,4 +5,4 @@ __pycache__/
 models/
 *.xml
 *.bin
-simple_graph.svg
+/*.svg
