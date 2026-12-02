@@ -1,0 +1,1 @@
+from nncf_graph_viewer.passes import highlight_nodes, hide_constants # importing for passes decorator to work

@@ -9,3 +9,9 @@ class ModelLoadError(GraphViewerError):
 
 class RenderError(GraphViewerError):
     """Raised when the graph cannot be rendered or saved."""
+
+class UnknownPassError(GraphViewerError):
+    """Raised when a pass name is not registered."""
+
+class PassConfigError(GraphViewerError):
+    """Raised when a pass is given invalid options."""
