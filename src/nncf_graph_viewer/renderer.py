@@ -5,6 +5,7 @@ import graphviz
 
 from nncf_graph_viewer.errors import RenderError
 from nncf_graph_viewer.graph import Edge, Graph, Node
+from nncf_graph_viewer.formatting import format_shape
 
 FILLCOLOR_BY_TYPE = {
     "Parameter": "#EDEADE",
@@ -16,12 +17,6 @@ FILLCOLOR_BY_TYPE = {
 DEFAULT_FILLCOLOR = "#E0E0E0"   # for operation types not known in advance
 DEFAULT_BORDER_COLOR = "black"
 MAX_NAME_LEN = 40
-
-
-def _format_shape(shape: tuple[int | None, ...] | None) -> str: # formatting tensor shapes
-    if shape is None:
-        return ""
-    return "[" + ",".join("?" if d is None else str(d) for d in shape) + "]"
 
 
 def _node_label(node: Node) -> str:
@@ -40,7 +35,7 @@ def _node_label(node: Node) -> str:
 
 def _edge_label(edge: Edge) -> str:
     text = f"out {edge.from_port} → in {edge.to_port}"
-    details = " ".join(p for p in (_format_shape(edge.shape), edge.dtype or "") if p)
+    details = " ".join(p for p in (format_shape(edge.shape), edge.dtype or "") if p)
     if details:
         text += "\n" + details
     return text
