@@ -21,7 +21,7 @@ class OpenVINOParser(ModelParser):
         if path.suffix != ".xml":
             raise ModelLoadError(f"Expected an OpenVINO .xml file, got: {path.name}")
         try:
-            model = ov.Core().read_model(str(path))
+            model = ov.Core().read_model(str(path)) # reads model file
         except Exception as exc:
             raise ModelLoadError(f"Could not read OpenVINO model {path}: {exc}") from exc
 
