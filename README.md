@@ -79,9 +79,12 @@ otherwise Graphviz may not finish (see Performance).
 
 ## Examples
 
-Models are not stored in the repository. Create them with python examples/01_prepare_models.py (all models) or name some, e.g. python examples/01_prepare_models.py tiny resnet18. Then run python examples/02_run_examples.py.
+Models are not stored in the repository, so create them first, then run the examples:
 
-See examples/README.md for what each example shows. Generated SVGs are in examples/output/.
+    python examples/01_prepare_models.py                # all models (TinyLlama is a ~2 GB download)
+    python examples/02_run_examples.py                  # run the examples, write SVGs
+
+See `examples/README.md` for what each example shows. Generated SVGs are in `examples/output/`.
 
 ## Architecture
 
