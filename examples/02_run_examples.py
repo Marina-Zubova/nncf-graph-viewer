@@ -59,6 +59,14 @@ EXAMPLES = [
         interpretation="Same graph as tiny-hide-constants, but the node named 'mm' has a red border. "
                        "Other nodes are unchanged.",
     ),
+        Example(
+        "shared-constant", "shared", MODELS / "shared.xml", [HIDE],
+        purpose="Shared Constant: one Constant feeding two operations.",
+        expected=(5, 5, 4, 3),
+        interpretation="Constant 'w' is hidden together with its two edges. Both MatMuls show "
+                       "'[1]: f32[64, 64] (shared: <id>)' with the same id, so you can see they use "
+                       "the same weights. The data path input -> mm1 -> mm2 -> output is unchanged.",
+    ),
     Example(
         "resnet18-plain", "resnet18", MODELS / "resnet18" / "openvino_model.xml", [],
         purpose="A real CNN (ResNet-18, fp16 export) rendered without passes.",
