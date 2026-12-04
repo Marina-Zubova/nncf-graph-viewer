@@ -6,3 +6,4 @@ models/
 *.xml
 *.bin
 /*.svg
+logs/
