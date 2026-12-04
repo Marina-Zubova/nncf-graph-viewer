@@ -32,6 +32,8 @@ CLI:
 large graphs. Expected errors (unknown pass, missing file, unsupported format, missing `dot`)
 print one `Error: ...` line and exit with code 1.
 
+Separate pass names with commas and no spaces, or quote the whole value if you use spaces (--passes "hide-constants, highlight-nodes").
+
 Python API:
 
     from nncf_graph_viewer.api import visualize

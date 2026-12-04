@@ -17,12 +17,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--output", required=True, help="path of the SVG file to write")
     p.add_argument(
         "--passes", default="",
-        help=f"comma-separated passes, applied in this order. Available: {', '.join(available_passes())}",
+        help=f"comma-separated passes, applied in this order, e.g. hide-constants,highlight-nodes "
+             f"(quote the value if it contains spaces). Available: {', '.join(available_passes())}",
     )
     p.add_argument(
         "--pass-option", action="append", default=[], metavar="PASS.KEY=V1,V2",
         help="option for a pass, e.g. highlight-nodes.node_names=mm,add (repeatable). "
-             "Values are comma-separated lists.",
+             "Values are comma-separated lists; quote the value if it contains spaces.",
     )
     p.add_argument("--fast-layout", action="store_true",
                help="reduce layout effort so very large graphs render in seconds (straighter edges, more crossings)")
@@ -39,7 +40,7 @@ def _parse_pass_options(items: list[str], selected: list[str], parser: argparse.
             parser.error(f"invalid --pass-option '{item}', expected PASS.KEY=V1,V2")
         if name not in selected:
             parser.error(f"--pass-option refers to '{name}', which is not in --passes")
-        options.setdefault(name, {})[option] = [v for v in value.split(",") if v]
+        options.setdefault(name, {})[option] = [v.strip() for v in value.split(",") if v.strip()]
     return options
 
 

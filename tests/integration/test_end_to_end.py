@@ -71,3 +71,12 @@ def test_cli_fast_layout_flag(tiny_model_path, tmp_path):
     code = main(["--model", str(tiny_model_path), "--output", str(out), "--fast-layout"])
 
     assert code == 0 and out.exists()
+
+def test_cli_tolerates_spaces_after_commas(tiny_model_path, tmp_path):
+    out = tmp_path / "s.svg"
+    code = main(["--model", str(tiny_model_path), "--output", str(out),
+                 "--passes", "hide-constants, highlight-nodes",
+                 "--pass-option", "highlight-nodes.node_names=mm, add"])
+
+    assert code == 0
+    assert out.read_text(encoding="utf-8").count('stroke="red"') == 2
