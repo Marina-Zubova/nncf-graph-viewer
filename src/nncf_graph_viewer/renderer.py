@@ -41,14 +41,24 @@ def _edge_label(edge: Edge) -> str:
     return text
 
 
-class GraphvizRenderer:
+class GraphvizRenderer():
+    def __init__(self, fast_layout: bool = False) -> None:
+        #self._compact_edges = compact_edges # tried compact mode for edges, didn't see speedup
+        self._fast_layout = fast_layout
+    
     def render(self, graph: Graph, output_path: str | Path) -> None:
         dg = graphviz.Digraph(format="svg", graph_attr={"rankdir": "TB", "ranksep": "0.3"}) # TB is top to bottom, the hierarchical layout
         dg.node_attr.update(
             shape="box", style="rounded,filled", fontsize="10", fontname="Tahoma"
         )
         dg.edge_attr.update(arrowsize="0.5", fontsize="9", fontname="Tahoma")
-
+        if self._fast_layout:
+            # temporary changing the args to investigate which one is responsible for speedup
+            dg.graph_attr.update(mclimit="0.1", nslimit="1", nslimit1="1", splines="false")
+            #dg.graph_attr.update(mclimit="0.1")
+            #dg.graph_attr.update(splines="false")
+            #dg.graph_attr.update(nslimit="1", nslimit1="1")
+            #dg.graph_attr.update(mclimit="0.1", nslimit="1", nslimit1="1")
         for node in graph.nodes():
             border = node.viz.get("border_color", DEFAULT_BORDER_COLOR)
             dg.node(
@@ -59,7 +69,13 @@ class GraphvizRenderer:
                 penwidth="3" if "border_color" in node.viz else "1",
             )
         for edge in graph.edges():
-            dg.edge(str(edge.from_node), str(edge.to_node), label=_edge_label(edge))
+            dg.edge(str(edge.from_node), str(edge.to_node), label=_edge_label(edge))  
+            '''if self._compact_edges: # compact edges version, didn't show speedup
+                # head/tail labels do not take part in layout, so dot stays faster
+                dg.edge(str(edge.from_node), str(edge.to_node),
+                        taillabel=str(edge.from_port), headlabel=str(edge.to_port))
+            else:
+                dg.edge(str(edge.from_node), str(edge.to_node), label=_edge_label(edge))'''
 
         try:
             svg = dg.pipe(format="svg")       # run `dot`, get SVG bytes back

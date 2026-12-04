@@ -65,3 +65,9 @@ def test_cli_option_for_unselected_pass_is_rejected(tiny_model_path, tmp_path):
 def test_unsupported_extension_is_rejected(tmp_path):
     with pytest.raises(ModelLoadError):
         get_parser(tmp_path / "model.onnx")
+
+def test_cli_fast_layout_flag(tiny_model_path, tmp_path):
+    out = tmp_path / "f.svg"
+    code = main(["--model", str(tiny_model_path), "--output", str(out), "--fast-layout"])
+
+    assert code == 0 and out.exists()

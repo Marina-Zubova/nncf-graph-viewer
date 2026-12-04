@@ -24,6 +24,9 @@ def _build_parser() -> argparse.ArgumentParser:
         help="option for a pass, e.g. highlight-nodes.node_names=mm,add (repeatable). "
              "Values are comma-separated lists.",
     )
+    p.add_argument("--fast-layout", action="store_true",
+               help="reduce layout effort so very large graphs render in seconds (straighter edges, more crossings)")
+
     return p
 
 
@@ -49,7 +52,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     specs = [PassSpec(name, options.get(name, {})) for name in names]
 
     try:
-        result = visualize(args.model, args.output, specs)
+        result = visualize(args.model, args.output, specs, fast_layout=args.fast_layout)
     except GraphViewerError as exc:        # expected failures: clean message, no traceback
         print(f"Error: {exc}", file=sys.stderr)
         return 1

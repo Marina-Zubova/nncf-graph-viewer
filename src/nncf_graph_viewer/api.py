@@ -23,6 +23,7 @@ def visualize(
     model_path: str | Path,
     output_path: str | Path,
     passes: Sequence[PassSpec] = (),
+    fast_layout: bool = False,
 ) -> VisualizationResult:
     """Load a model, apply the passes in order and save the graph as SVG."""
     # Build the pipeline first: a wrong pass name or option fails before any slow work.
@@ -38,7 +39,7 @@ def visualize(
     transformed = pipeline.run(graph)
     t2 = time.perf_counter()
 
-    GraphvizRenderer().render(transformed, output_path)
+    GraphvizRenderer(fast_layout=fast_layout).render(transformed, output_path)
     t3 = time.perf_counter()
 
     return VisualizationResult(

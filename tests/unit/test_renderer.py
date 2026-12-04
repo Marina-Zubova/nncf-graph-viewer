@@ -68,3 +68,11 @@ def test_unwritable_path_raises_render_error(tmp_path):
     bad_path = tmp_path / "no_such_folder" / "out.svg"
     with pytest.raises(RenderError):
         GraphvizRenderer().render(make_graph(), bad_path)
+
+def test_fast_layout_produces_valid_svg(tmp_path):
+    out = tmp_path / "fast.svg"
+    GraphvizRenderer(fast_layout=True).render(make_graph(), out)
+
+    root = ET.fromstring(out.read_text(encoding="utf-8"))
+    assert root.tag.endswith("svg")
+    assert "MatMul" in out.read_text(encoding="utf-8")
