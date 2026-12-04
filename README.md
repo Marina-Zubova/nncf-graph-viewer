@@ -18,7 +18,7 @@ Dependencies are declared in `pyproject.toml` (`openvino`, `graphviz`; dev: `pyt
 
 ## Usage
 
-CLI:
+**CLI**
 
     nncf-graph-viewer --model models/tiny.xml --output graph.svg
     nncf-graph-viewer --model models/tiny.xml --output out.svg \
@@ -34,10 +34,11 @@ print one `Error: ...` line and exit with code 1.
 
 Separate pass names with commas and no spaces, or quote the whole value if you use spaces (--passes "hide-constants, highlight-nodes").
 
-Python API:
+Any OpenVINO IR model (model.xml plus model.bin in the same folder) can be passed to --model; the examples below are only demos. Other formats (e.g. ONNX) need a new parser (see Extending).
 
-    from nncf_graph_viewer.api import visualize
-    from nncf_graph_viewer.passes.pipeline import PassSpec
+**Python API**
+from nncf_graph_viewer.api import visualize
+from nncf_graph_viewer.passes.pipeline import PassSpec
 
     result = visualize(
         "models/tiny.xml", "out.svg",
@@ -49,11 +50,38 @@ Passes: `hide-constants` (hides Constant nodes, shows `[port]: dtype[shape]` on 
 with `(shared: <id>)` when several distinct nodes use the same Constant) and
 `highlight-nodes` (red border for nodes whose names are listed).
 
+### Using your own OpenVINO model
+
+1.  **Add the model.** Put the OpenVINO IR files (`model.xml` and `model.bin`, same name, same folder)
+    somewhere on disk, e.g. `models/my_model/`. To export a Hugging Face model:
+
+        optimum-cli export openvino --model <huggingface-model-name> --weight-format fp16 models/my_model
+
+2.  **Visualize the original graph.**
+
+    nncf-graph-viewer --model models/my_model/openvino_model.xml --output before.svg
+
+3.  **Apply passes.** Hide constants and, optionally, highlight nodes by exact name:
+
+        nncf-graph-viewer --model models/my_model/openvino_model.xml --output after.svg \
+            --passes hide-constants,highlight-nodes \
+            --pass-option highlight-nodes.node_names=<node_name>
+
+    Node names must match exactly. To find them, open before.svg and read the name, or print them in Python with [n.node_name for n in graph.nodes()].
+
+    Drop `highlight-nodes` and `--pass-option` if you only want to hide constants.
+
+4.  **Get the results.** Open `before.svg` and `after.svg` in a browser. The terminal prints
+    node and edge counts before and after the passes, and the time of each stage.
+
+For large models (about a thousand nodes or more), add `--fast-layout` to the commands in steps 2 and 3,
+otherwise Graphviz may not finish (see Performance).
+
 ## Examples
 
-See `examples/README.md`: `01_prepare_models.py` creates the models, `02_run_examples.py`
-runs seven examples (tiny, shared-constant, ResNet-18, TinyLlama) and checks node/edge
-counts. Generated SVGs are in `examples/output/`.
+Models are not stored in the repository. Create them with python examples/01_prepare_models.py (all models) or name some, e.g. python examples/01_prepare_models.py tiny resnet18. Then run python examples/02_run_examples.py.
+
+See examples/README.md for what each example shows. Generated SVGs are in examples/output/.
 
 ## Architecture
 
