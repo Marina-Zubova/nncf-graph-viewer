@@ -14,7 +14,7 @@ These examples show how the library works on several models: a tiny test model, 
 
 3.  **Clone the repository and install the project in a virtual environment:**
 
-        git clone <repo-url>
+        git clone https://github.com/Marina-Zubova/nncf-graph-viewer.git
         cd nncf-graph-viewer
         python -m venv .venv
         .venv\Scripts\Activate.ps1        # Windows PowerShell
